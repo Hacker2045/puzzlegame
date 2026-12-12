@@ -1,7 +1,7 @@
 export function initializeLegacyGame(){
 
 /* ===== LEVELS: add photo URLs (or local "img/x.jpg"). Use PORTRAIT photos (2:3). Nature + Food are mixed automatically. Check licences before publishing. ===== */
-const U=id=>`https://images.unsplash.com/${id}?w=800&h=1200&fit=crop&q=80`;
+const U=id=>`https://images.unsplash.com/${id}?w=1200&h=1800&fit=crop&q=85`;
 const PHOTOS=[
  U("photo-1506744038136-46273834b3fb"),U("photo-1504674900247-0877df9cc836"),
  U("photo-1470071459604-3b5ec3a7fe05"),U("photo-1493770348161-369560ae357d"),
@@ -35,7 +35,7 @@ $("#lvbtn").onclick=()=>show("s3");
 
 /* ===== game ===== */
 const board=$("#board");let n,bw,bh,occ,pcs,locked,gid,endAt,tick,imgUrl,gameOn=false,drag=null,boardReady=false;
-function fit(){const w=$("#wrap");bw=Math.floor(Math.min(w.clientWidth*.86,(w.clientHeight-16)*2/3,330));bh=Math.floor(bw*1.5);board.style.width=bw+"px";board.style.height=bh+"px"}
+function fit(){const w=$("#wrap");bw=Math.floor(Math.min(w.clientWidth*.98,(w.clientHeight-16)*2/3,450));bh=Math.floor(bw*1.5);board.style.width=bw+"px";board.style.height=bh+"px"}
 addEventListener("resize",()=>{if(pcs){fit();layoutAll()}});
 function startLevel(){
   clearInterval(tick);gameOn=false;boardReady=false;$("#msg").classList.remove("show");$("#start").classList.add("show");
