@@ -9,6 +9,10 @@ The game UI is built with React JSX and Vite. Express exposes a MongoDB-backed p
 3. Start the frontend and API together with `npm run dev`.
 4. Open http://127.0.0.1:5173.
 
+## Open on a phone
+
+Connect the phone and development computer to the same Wi-Fi network. Find the computer's Wi-Fi IPv4 address (for example, with `ipconfig`), then open `http://<computer-ip>:5173` on the phone. Vite hot reload refreshes the page when source files change. If the page cannot connect, check that the local network and firewall allow access to port 5173.
+
 Without MongoDB, the game still runs and saves progress in this browser's local storage; cloud sync is unavailable.
 
 ## Production build
