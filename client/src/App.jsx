@@ -49,23 +49,24 @@ export default function App() {
       {!ready && <div id="loading-status" role="status">Loading puzzle...</div>}
       <div id="app">
         <div id="s1" className="scr on">
-          <div className="title">
-            <div className="t2 splash-title">Real Photo</div>
-            <div className="t3 splash-title">Block Puzzle</div>
+          <div className="title splash-title">
+            <div className="t1">ART</div>
+            <div className="t2">BLOCK</div>
+            <div className="t3">PUZZLE</div>
           </div>
           <div id="pbar"><div id="pfill" /></div>
         </div>
 
         <div id="s2" className="scr">
           <div className="top">
-            <button className="noad" data-m="ads"><span>AD</span></button>
-            <button className="ib" data-menu>☰</button>
+            <button className="noad" data-m="ads" type="button" aria-label="Remove ads"><span>AD</span></button>
+            <button className="ib" data-menu type="button" aria-label="Open settings">☰</button>
           </div>
           <div className="mid">
-            <div className="title">
-              <div className="t1">Real Photo</div>
-              <div className="t2">Block</div>
-              <div className="t3">Puzzle</div>
+            <div className="title home-title">
+              <div className="t1">ART</div>
+              <div className="t2">BLOCK</div>
+              <div className="t3">PUZZLE</div>
             </div>
           </div>
           <div id="prog">
@@ -73,8 +74,8 @@ export default function App() {
             <div className="bulb">💡<small>x3</small></div>
           </div>
           <div id="bot">
-            <button className="round" id="calb">📅</button>
-            <button className="big" id="lvbtn">Level 1</button>
+            <button className="round" id="calb" type="button" aria-label="Open calendar">📅</button>
+            <button className="big" id="lvbtn" type="button">Level 1</button>
           </div>
         </div>
 
@@ -82,7 +83,7 @@ export default function App() {
           <div className="top">
             <button className="ib" id="back">←</button>
             <div id="clock"><div id="time">03:00</div><div id="tl" /></div>
-            <button className="ib" data-menu>☰</button>
+            <button className="ib" data-menu type="button" aria-label="Open settings">☰</button>
           </div>
           <div id="info" />
           <div id="wrap"><div id="board" /></div>

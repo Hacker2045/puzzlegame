@@ -34,11 +34,11 @@ function home(){const k=D.lv%8;$("#lvbtn").textContent="Level "+(D.lv+1);$("#pf"
 $("#lvbtn").onclick=()=>show("s3");
 
 /* ===== game ===== */
-const board=$("#board");let n,bw,bh,occ,pcs,locked,gid,endAt,tick,imgUrl,gameOn=false,drag=null;
+const board=$("#board");let n,bw,bh,occ,pcs,locked,gid,endAt,tick,imgUrl,gameOn=false,drag=null,boardReady=false;
 function fit(){const w=$("#wrap");bw=Math.floor(Math.min(w.clientWidth*.86,(w.clientHeight-16)*2/3,330));bh=Math.floor(bw*1.5);board.style.width=bw+"px";board.style.height=bh+"px"}
 addEventListener("resize",()=>{if(pcs){fit();layoutAll()}});
 function startLevel(){
-  clearInterval(tick);gameOn=false;$("#msg").classList.remove("show");$("#start").classList.add("show");
+  clearInterval(tick);gameOn=false;boardReady=false;$("#msg").classList.remove("show");$("#start").classList.add("show");
   board.classList.remove("done");board.innerHTML="";n=gridFor(D.lv);imgUrl=PHOTOS[D.lv%PHOTOS.length];fit();ui();info();
   const pr=new Image();pr.onerror=()=>{imgUrl=fallback();build(false)};pr.onload=()=>build(false);pr.src=imgUrl;
 }
@@ -61,7 +61,7 @@ function build(auto=true){
     d.style.backgroundPosition=`${q%n/(n-1)*100}% ${Math.floor(q/n)/(n-1)*100}%`;d.innerHTML=`<span class="nb">${q+1}</span>`;
     d.addEventListener("pointerdown",e=>dStart(e,q));board.appendChild(d);pcs[q]=d;
   }
-  layoutAll();borders();info();auto?startTimer():draw(true);
+  layoutAll();borders();info();boardReady=true;auto?startTimer():draw(true);
 }
 const slotOf=q=>occ.indexOf(q);
 const members=g=>pcs.map((_,q)=>q).filter(q=>gid[q]===g);
@@ -138,7 +138,7 @@ function win(){
 function startTimer(){clearInterval(tick);endAt=Date.now()+D.timer*1000;draw();tick=setInterval(()=>{draw();if(endAt-Date.now()<=0)timeUp()},250)}
 function draw(idle){const s=idle?D.timer:Math.max(0,Math.ceil((endAt-Date.now())/1000)),t=$("#time");t.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");t.classList.toggle("low",!idle&&s<=10)}
 function timeUp(){clearInterval(tick);toast("⏰ Time up! Board reset");beep(180,.5,.3,"sawtooth");vib(200);setTimeout(()=>build(true),1300)}
-$("#start").onclick=e=>{const t=e.target.dataset.t;if(!t)return;D.timer=+t;persist();gameOn=true;markPlayed();$("#start").classList.remove("show");ui();startTimer()};
+$("#start").onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(!boardReady){toast("Puzzle is still loading");return}D.timer=+t;persist();gameOn=true;markPlayed();$("#start").classList.remove("show");ui();startTimer()};
 $("#next").onclick=()=>startLevel();
 $("#back").onclick=()=>{clearInterval(tick);gameOn=false;show("s2")};
 $("#hintb").onclick=()=>{
@@ -155,13 +155,18 @@ function ui(){$("#hc").textContent=D.hints;$("#tl").textContent=gameOn||!$("#sta
 /* ===== calendar popup ===== */
 let cmon=new Date();cmon.setDate(1);
 function calHTML(){
-  const y=cmon.getFullYear(),m=cmon.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),t=ymd(new Date());
-  let h="SMTWTFS".split("").map(d=>`<b>${d}</b>`).join("")+"<span></span>".repeat(first),cnt=0;
-  for(let d=1;d<=days;d++){const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),pl=D.played.includes(k);cnt+=pl;h+=`<span class="${pl?"pl":""} ${k===t?"td":""}">${d}</span>`}
+  const y=cmon.getFullYear(),m=cmon.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=new Date(),t=ymd(today);
+  today.setHours(0,0,0,0);
+  let h=["SUN","MON","TUE","WED","THU","FRI","SAT"].map(d=>`<b>${d}</b>`).join("")+`<span class="empty" aria-hidden="true"></span>`.repeat(first),cnt=0;
+  for(let d=1;d<=days;d++){
+    const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),pl=D.played.includes(k),date=new Date(y,m,d),isToday=k===t;
+    const classes=["day",date<today?"past":"future",pl?"played":"",isToday?"today":""].filter(Boolean).join(" ");
+    cnt+=pl;h+=`<span class="${classes}"${isToday?' aria-current="date"':""}>${d}</span>`;
+  }
   let st=0,c=new Date();if(!D.played.includes(ymd(c)))c.setDate(c.getDate()-1);while(D.played.includes(ymd(c))){st++;c.setDate(c.getDate()-1)}
-  return `<div class="ch"><button data-cal="-1">‹</button><span>${cmon.toLocaleString("en",{month:"long",year:"numeric"})}</span><button data-cal="1">›</button></div><div class="cal">${h}</div><div class="sm">Played ${cnt} day${cnt==1?"":"s"} this month · 🔥 ${st}-day streak</div>`;
+  return `<button class="daily-close" id="mx" type="button" aria-label="Close calendar">×</button><h2 class="daily-title">DAILY PUZZLE</h2><div class="ch"><button type="button" data-cal="-1" aria-label="Previous month">‹</button><span>${cmon.toLocaleString("en",{month:"long",year:"numeric"})}</span><button type="button" data-cal="1" aria-label="Next month">›</button></div><div class="cal">${h}</div><div class="sm">Played ${cnt} day${cnt==1?"":"s"} this month · 🔥 ${st}-day streak</div><button class="daily-play" id="daily-play" type="button">Play</button>`;
 }
-$("#calb").onclick=()=>{$("#mc").innerHTML=calHTML();$("#modal").classList.add("on")};
+$("#calb").onclick=()=>{$("#mc").classList.add("daily-content");$("#mc").innerHTML=calHTML();$("#modal").classList.add("daily","on")};
 
 /* ===== side settings panel ===== */
 const MODALS={
@@ -178,10 +183,10 @@ function items(){
   $("#items").innerHTML=`<div class="grp">${t}</div><div class="grp">${r("♻️","Restore Purchase",'data-m="restore"')+r("🚫","Remove Ads",'data-m="ads"')+r("🛡️","Privacy Policy",'data-m="privacy"')+r("❓","FAQ",'data-m="faq"')+r("✉️","Help &amp; Support",'data-m="help"')}</div><div class="grp">${r("⏭️","Skip Level",'data-a="skip"')+r("🔄","Restart Level",'data-a="restart"')}</div>`;
 }
 const apply=()=>{document.body.classList.toggle("light",!S.dark);document.body.classList.toggle("cb",S.cb)};
-function side(on){$("#side").classList.toggle("on",on);$("#bk").classList.toggle("on",on);if(on)items()}
+function side(on){$("#side").classList.toggle("on",on);$("#bk").classList.toggle("on",on);$("#app").scrollLeft=0;if(on)items()}
 $$("[data-menu]").forEach(b=>b.onclick=()=>side(true));$("#cl").onclick=$("#bk").onclick=()=>side(false);
 const inGame=()=>$("#s3").classList.contains("on");
-function openModal(k){$("#mc").innerHTML=MODALS[k]+`<div style="margin-top:12px"><button class="pill" id="mx">Close</button></div>`;$("#modal").classList.add("on")}
+function openModal(k){$("#mc").classList.remove("daily-content");$("#mc").innerHTML=MODALS[k]+`<div style="margin-top:12px"><button class="pill" id="mx">Close</button></div>`;$("#modal").classList.remove("daily");$("#modal").classList.add("on")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b&&!b.closest("#items"))openModal(b.dataset.m)});
 $("#items").onclick=e=>{
   const b=e.target.closest(".it");if(!b)return;
@@ -190,8 +195,8 @@ $("#items").onclick=e=>{
   else if(b.dataset.a==="skip"){D.lv++;persist();side(false);inGame()?startLevel():home()}
   else if(b.dataset.m)openModal(b.dataset.m);
 };
-$("#mc").onclick=e=>{if(e.target.id==="mx")$("#modal").classList.remove("on");const c=e.target.closest("[data-cal]");if(c){cmon.setMonth(cmon.getMonth()+ +c.dataset.cal);$("#mc").innerHTML=calHTML()}};
-$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
+$("#mc").onclick=e=>{if(e.target.closest("#mx")){$("#modal").classList.remove("daily","on");return}if(e.target.closest("#daily-play")){$("#modal").classList.remove("daily","on");show("s3");return}const c=e.target.closest("[data-cal]");if(c){cmon.setMonth(cmon.getMonth()+ +c.dataset.cal);$("#mc").innerHTML=calHTML()}};
+$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("daily","on")};
 apply();
 
 }
